@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Clock App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #101827, #26344d);
+    color: white;
+    transition: 0.3s;
+}
+
+.container {
+    width: 90%;
+    max-width: 500px;
+    padding: 35px 25px;
+    text-align: center;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 20px 50px #0005;
+}
+
+h1 {
+    font-size: 27px;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #aab8cc;
+    margin-bottom: 30px;
+}
+
+.clock {
+    font-size: clamp(45px, 12vw, 70px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin: 15px 0;
+}
+
+.date {
+    font-size: 17px;
+    color: #bdcbe0;
+    margin-bottom: 30px;
+}
+
+.analog {
+    width: 180px;
+    height: 180px;
+    border: 5px solid #8da8ff;
+    border-radius: 50%;
+    margin: 25px auto;
+    position: relative;
+    background: #ffffff0c;
+}
+
+.analog::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+}
+
+.hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom;
+    border-radius: 10px;
+}
+
+.hour {
+    width: 5px;
+    height: 43px;
+    background: white;
+}
+
+.minute {
+    width: 4px;
+    height: 60px;
+    background: #8da8ff;
+}
+
+.second {
+    width: 2px;
+    height: 70px;
+    background: #ff647c;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    background: #6685ff;
+    color: white;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    background: #829aff;
+}
+
+.stopwatch {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 15px;
+    background: #ffffff0d;
+}
+
+.stopwatch h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+#stopwatchDisplay {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+footer {
+    margin-top: 25px;
+    color: #9cabc1;
+    font-size: 12px;
+}
+
+.light {
+    background: linear-gradient(135deg, #dce8ff, #f4f7ff);
+    color: #17233a;
+}
+
+.light .container {
+    background: #ffffffaa;
+    border-color: #ffffff;
+}
+
+.light .subtitle,
+.light .date,
+.light footer {
+    color: #52627b;
+}
+
+.light .analog {
+    background: #e8efff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>⏰ TIME ZONE</h1>
+    <p class="subtitle">Your personal digital clock</p>
+
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="date" id="date">Loading date...</div>
+
+    <div class="analog">
+        <div class="hand hour" id="hour"></div>
+        <div class="hand minute" id="minute"></div>
+        <div class="hand second" id="second"></div>
+    </div>
+
+    <div class="buttons">
+        <button onclick="toggleFormat()">12 / 24 Hour</button>
+        <button onclick="toggleTheme()">🌙 Theme</button>
+    </div>
+
+    <div class="stopwatch">
+        <h2>⏱ Stopwatch</h2>
+        <div id="stopwatchDisplay">00:00:00</div>
+
+        <div class="buttons">
+            <button onclick="startWatch()">Start</button>
+            <button onclick="pauseWatch()">Pause</button>
+            <button onclick="resetWatch()">Reset</button>
+        </div>
+    </div>
+
+    <footer>Designed with HTML, CSS & JavaScript</footer>
+
+</div>
+
+<script>
+let is24Hour = true;
+
+function updateClock() {
+    const now = new Date();
+
+    let hours = now.getHours();
+    let minutes = now.getMinutes();
+    let seconds = now.getSeconds();
+
+    let displayHours = is24Hour
+        ? String(hours).padStart(2, '0')
+        : String(hours % 12 || 12).padStart(2, '0');
+
+    document.getElementById("clock").textContent =
+        `${displayHours}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+
+    if (!is24Hour) {
+        document.getElementById("clock").textContent +=
+            hours >= 12 ? " PM" : " AM";
+    }
+
+    document.getElementById("date").textContent =
+        now.toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+    document.getElementById("hour").style.transform =
+        `translateX(-50%) rotate(${(hours % 12) * 30 + minutes * 0.5}deg)`;
+
+    document.getElementById("minute").style.transform =
+        `translateX(-50%) rotate(${minutes * 6 + seconds * 0.1}deg)`;
+
+    document.getElementById("second").style.transform =
+        `translateX(-50%) rotate(${seconds * 6}deg)`;
+}
+
+function toggleFormat() {
+    is24Hour = !is24Hour;
+    updateClock();
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+// Stopwatch
+let elapsed = 0;
+let startTime = 0;
+let timer = null;
+
+function showStopwatch() {
+    let total = elapsed;
+    let h = Math.floor(total / 3600000);
+    let m = Math.floor((total % 3600000) / 60000);
+    let s = Math.floor((total % 60000) / 1000);
+
+    document.getElementById("stopwatchDisplay").textContent =
+        [h,m,s].map(v => String(v).padStart(2,'0')).join(':');
+}
+
+function startWatch() {
+    if (timer) return;
+
+    startTime = Date.now() - elapsed;
+
+    timer = setInterval(() => {
+        elapsed = Date.now() - startTime;
+        showStopwatch();
+    }, 50);
+}
+
+function pauseWatch() {
+    clearInterval(timer);
+    timer = null;
+}
+
+function resetWatch() {
+    pauseWatch();
+    elapsed = 0;
+    showStopwatch();
+}
+
+updateClock();
+showStopwatch();
+setInterval(updateClock, 1000);
+
+</script>
+
+</body>
+</html>
